@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>موزع | أداة توزيع المعدات</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #34495e; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+        button { width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 6px; font-size: 18px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+        button:hover { background: #219150; }
+        .result { margin-top: 30px; padding: 20px; background: #e8f8f5; border-right: 5px solid #27ae60; border-radius: 6px; }
+        .result h2 { color: #27ae60; margin-top: 0; }
+        .result ul { list-style-type: none; padding: 0; }
+        .result li { padding: 10px; border-bottom: 1px solid #ccc; font-size: 16px; }
+        .savings { font-size: 20px; font-weight: bold; color: #c0392b; text-align: center; margin-top: 15px; line-height: 1.6; }
+        .error { color: red; text-align: center; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚜 موزع - أداة التوزيع الأمثل</h1>
+        <p style="text-align:center; color:#7f8c8d;">أدخل بيانات المعدات والمواقع، واضغط الزر لترى الخطة التي توفر الوقود والوقت.</p>
+
+        <form method="POST">
+            <div class="input-group">
+                <label>أسماء المعدات (افصل بينها بفاصلة):</label>
+                <input type="text" name="assets" value="{{ request.form.get('assets', 'تراكتور 1, تراكتور 2, لودر 1') }}" required>
+            </div>
+            <div class="input-group">
+                <label>أسماء المواقع (افصل بينها بفاصلة):</label>
+                <input type="text" name="locations" value="{{ request.form.get('locations', 'مزرعة النيل, مشروع الجزيرة, الخرطوم') }}" required>
+            </div>
+            <div class="input-group">
+                <label>مصفوفة التكلفة (وقود/لتر) - كل سطر يمثل معدة، والأرقام تفصلها مسافة:</label>
+                <textarea name="costs" rows="4" required>{{ request.form.get('costs', '50 200 150
+200 60 180
+150 180 40') }}</textarea>
+            </div>
+            <button type="submit">⚙️ احسب أفضل خطة وتوفير</button>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            <h2>✅ الخطة المثلى التي توفر المال:</h2>
+            <ul>
+                {% for item in result.assignments %}
+                <li>🚜 <strong>{{ item.asset }}</strong> ← <strong>{{ item.location }}</strong> (تكلفة: {{ item.cost }})</li>
+                {% endfor %}
+            </ul>
+            <div class="savings">إجمالي التكلفة: {{ result.total_cost }} لتر <br> التوفير مقارنة بالتوزيع بالترتيب: {{ result.savings }} لتر 💰</div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+    </div>
+</body>
+</html>
